@@ -1,0 +1,323 @@
+/* ===========================================================================
+   banner.css - TAC-GH broadcast lower third.
+
+   Everything is sized in one derived unit (--u) so a single stylesheet is
+   pixel-correct at 1920x1080 and scales exactly at 1280x720 or any other
+   canvas. Only transforms and opacity are animated, so nothing ever reflows
+   mid-broadcast (no flicker, no layout shift).
+   =========================================================================== */
+
+:root {
+  /* Brand, sampled from the TAC-GH mark. */
+  --red:        #EC3138;
+  --red-deep:   #B01B27;
+  --red-lit:    #FF5A5F;
+  --blue:       #274794;
+  --blue-deep:  #101C3F;
+  --blue-lit:   #4C7BE0;
+  --ink:        #070B18;
+  --white:      #FFFFFF;
+
+  --sf: 1;                                    /* set from JS: style.scale / 100 */
+  --title-f: 1;                               /* style.titleSize / 100 */
+  --desc-f: 1;                                /* style.descSize / 100 */
+
+  /* 1u == 1 design px on a 1920x1080 canvas. min() keeps a wider-than-16:9
+     canvas from inflating the banner past its share of the frame. */
+  --u: calc(min(1vw, 1.77778vh) / 19.2 * var(--sf));
+
+  --in:  420ms;                               /* live-safe: fast but not abrupt */
+  --out: 300ms;
+  --ease-in:  cubic-bezier(0.16, 1, 0.30, 1); /* expo-out, settles hard */
+  --ease-out: cubic-bezier(0.55, 0, 0.85, 0.20);
+}
+
+/* OBS composites whatever is transparent here over the live video. */
+html, body {
+  margin: 0;
+  padding: 0;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  background: transparent;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+
+/* ------------------------------- placement -------------------------------- */
+
+.stage {
+  position: fixed;
+  inset: 0;
+  display: flex;
+  pointer-events: none;
+  /* Title-safe margins: clear of the frame edges and the caption zone. */
+  padding: calc(56 * var(--u)) calc(72 * var(--u));
+  box-sizing: border-box;
+}
+
+.stage[data-pos="bottom-left"]   { align-items: flex-end;   justify-content: flex-start; }
+.stage[data-pos="bottom-center"] { align-items: flex-end;   justify-content: center; }
+.stage[data-pos="bottom-right"]  { align-items: flex-end;   justify-content: flex-end; }
+.stage[data-pos="top-left"]      { align-items: flex-start; justify-content: flex-start; }
+.stage[data-pos="top-right"]     { align-items: flex-start; justify-content: flex-end; }
+
+/* ------------------------------- the banner ------------------------------- */
+
+.banner {
+  position: relative;
+  display: flex;
+  align-items: stretch;
+  min-width: calc(512 * var(--u));            /* ~26% of a 1920 frame */
+  max-width: calc(660 * var(--u));            /* ~34% - never wider */
+  will-change: transform, opacity;
+  filter: drop-shadow(0 calc(10 * var(--u)) calc(26 * var(--u)) rgba(0, 0, 0, .52));
+}
+
+/* A soft halo so the graphic still separates from a bright, busy background. */
+.banner::before {
+  content: "";
+  position: absolute;
+  inset: calc(-14 * var(--u)) calc(-18 * var(--u));
+  background: radial-gradient(60% 120% at 22% 60%, rgba(7, 11, 24, .38), rgba(7, 11, 24, 0) 72%);
+  filter: blur(calc(10 * var(--u)));
+  z-index: -1;
+}
+
+/* ------------------------------- logo badge ------------------------------- */
+
+.mark {
+  position: relative;
+  flex: 0 0 auto;
+  width: calc(112 * var(--u));
+  display: grid;
+  place-items: center;
+  padding: calc(12 * var(--u)) calc(10 * var(--u));
+  box-sizing: border-box;
+  background: linear-gradient(155deg, #FFFFFF 0%, #F4F6FB 58%, #DFE5F2 100%);
+  /* Angled inner edge - the modern broadcast wedge. */
+  clip-path: polygon(0 0, 100% 0, calc(100% - 14 * var(--u)) 100%, 0 100%);
+  box-shadow: inset 0 0 0 calc(1 * var(--u)) rgba(255, 255, 255, .9);
+}
+
+/* The red/blue spine that ties the badge to the brand. */
+.mark::after {
+  content: "";
+  position: absolute;
+  left: 0; top: 0; bottom: 0;
+  width: calc(7 * var(--u));
+  background: linear-gradient(180deg, var(--red) 0%, var(--red) 46%, var(--blue) 54%, var(--blue) 100%);
+}
+
+.mark__img {
+  display: block;
+  width: 100%;
+  max-height: calc(80 * var(--u));
+  object-fit: contain;
+  transform: translateX(calc(-3 * var(--u)));
+}
+
+.banner[data-logo="off"] .mark { display: none; }
+
+/* --------------------------------- plate ---------------------------------- */
+
+.plate {
+  position: relative;
+  flex: 1 1 auto;
+  min-width: 0;                                /* lets the text clamp work */
+  padding: calc(19 * var(--u)) calc(34 * var(--u)) calc(18 * var(--u)) calc(28 * var(--u));
+  box-sizing: border-box;
+  background: linear-gradient(103deg,
+      rgba(11, 20, 48, .96)  0%,
+      rgba(18, 32, 74, .95) 46%,
+      rgba(28, 48, 108, .93) 100%);
+  overflow: hidden;
+}
+
+/* Frosted lift over video, where the compositor supports it. */
+@supports (backdrop-filter: blur(1px)) {
+  .plate { backdrop-filter: blur(calc(6 * var(--u))) saturate(115%); }
+}
+
+/* Angled trailing edge, mirroring the badge wedge. */
+.banner[data-logo="on"] .plate {
+  clip-path: polygon(calc(14 * var(--u)) 0, 100% 0, calc(100% - 18 * var(--u)) 100%, 0 100%);
+  margin-left: calc(-14 * var(--u));
+}
+.banner[data-logo="off"] .plate {
+  clip-path: polygon(0 0, 100% 0, calc(100% - 18 * var(--u)) 100%, 0 100%);
+}
+
+/* Top hairline: the red-to-blue signature. */
+.plate::before {
+  content: "";
+  position: absolute;
+  left: 0; right: 0; top: 0;
+  height: calc(3 * var(--u));
+  background: linear-gradient(90deg, var(--red) 0%, var(--red-lit) 26%, var(--blue-lit) 62%, var(--blue) 100%);
+}
+
+/* A faint diagonal sheen - keeps a long-running graphic from looking flat. */
+.plate::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(118deg, rgba(255, 255, 255, .085) 0%, rgba(255, 255, 255, 0) 38%);
+  pointer-events: none;
+}
+
+/* ------------------------------ typography -------------------------------- */
+
+.title, .desc {
+  position: relative;
+  z-index: 1;
+  margin: 0;
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  overflow-wrap: break-word;
+}
+
+.title {
+  -webkit-line-clamp: 2;
+  font-family: "Bahnschrift", "Archivo", "Roboto Condensed", "Segoe UI Semibold", "Segoe UI", "Helvetica Neue", Arial, sans-serif;
+  font-weight: 700;
+  font-stretch: 87.5%;
+  font-size: calc(38 * var(--u) * var(--title-f));
+  line-height: 1.04;
+  letter-spacing: calc(0.6 * var(--u));
+  text-transform: uppercase;
+  color: var(--white);
+  text-shadow: 0 calc(2 * var(--u)) calc(9 * var(--u)) rgba(0, 0, 0, .55);
+}
+
+.desc {
+  -webkit-line-clamp: 2;
+  margin-top: calc(7 * var(--u));
+  font-family: "Segoe UI", "Inter", "Roboto", "Helvetica Neue", Arial, sans-serif;
+  font-weight: 500;
+  font-size: calc(20 * var(--u) * var(--desc-f));
+  line-height: 1.22;
+  letter-spacing: calc(0.3 * var(--u));
+  color: rgba(233, 240, 255, .95);
+  text-shadow: 0 calc(1 * var(--u)) calc(6 * var(--u)) rgba(0, 0, 0, .5);
+}
+
+.desc:empty { display: none; }
+
+/* Accent rule that draws itself in under the text. */
+.rule {
+  position: relative;
+  z-index: 1;
+  margin-top: calc(12 * var(--u));
+  margin-right: calc(12 * var(--u));
+  height: calc(3 * var(--u));
+  border-radius: calc(2 * var(--u));
+  background: rgba(255, 255, 255, .14);
+  overflow: hidden;
+}
+
+.rule__fill {
+  display: block;
+  height: 100%;
+  width: 100%;
+  border-radius: inherit;
+  transform: scaleX(0);
+  transform-origin: left center;
+  background: linear-gradient(90deg, var(--red) 0%, var(--red-lit) 44%, var(--blue-lit) 100%);
+  box-shadow: 0 0 calc(9 * var(--u)) rgba(236, 49, 56, .55);
+}
+
+.banner[data-rule="off"] .rule { display: none; }
+
+/* Centre alignment keeps the wedges but balances the text block. */
+.banner[data-align="center"] .plate { text-align: center; }
+.banner[data-align="center"] .rule__fill { transform-origin: center; }
+/* Balance the wedge inset on both sides when the text block is centred. */
+.banner[data-align="center"] .rule { margin-left: calc(12 * var(--u)); }
+
+/* ---------------------------- accent variants ----------------------------- */
+
+.banner[data-accent="blue-red"] .plate::before { background: linear-gradient(90deg, var(--blue) 0%, var(--blue-lit) 34%, var(--red-lit) 70%, var(--red) 100%); }
+.banner[data-accent="blue-red"] .rule__fill    { background: linear-gradient(90deg, var(--blue) 0%, var(--blue-lit) 45%, var(--red-lit) 100%); box-shadow: 0 0 calc(9 * var(--u)) rgba(76, 123, 224, .55); }
+.banner[data-accent="blue-red"] .mark::after   { background: linear-gradient(180deg, var(--blue) 0%, var(--blue) 46%, var(--red) 54%, var(--red) 100%); }
+
+.banner[data-accent="red"] .plate::before { background: linear-gradient(90deg, var(--red-deep) 0%, var(--red) 40%, var(--red-lit) 100%); }
+.banner[data-accent="red"] .rule__fill    { background: linear-gradient(90deg, var(--red-deep) 0%, var(--red) 45%, var(--red-lit) 100%); }
+.banner[data-accent="red"] .mark::after   { background: var(--red); }
+.banner[data-accent="red"] .plate         { background: linear-gradient(103deg, rgba(26, 10, 18, .96) 0%, rgba(70, 16, 28, .95) 52%, rgba(120, 24, 38, .93) 100%); }
+
+.banner[data-accent="blue"] .plate::before { background: linear-gradient(90deg, var(--blue-deep) 0%, var(--blue) 40%, var(--blue-lit) 100%); }
+.banner[data-accent="blue"] .rule__fill    { background: linear-gradient(90deg, var(--blue) 0%, var(--blue-lit) 100%); box-shadow: 0 0 calc(9 * var(--u)) rgba(76, 123, 224, .55); }
+.banner[data-accent="blue"] .mark::after   { background: var(--blue); }
+
+/* ============================== animation =================================
+   The plate carries the entrance; the text and rule follow one beat later.
+   .is-in / .is-out are the only classes JS toggles.
+   ========================================================================== */
+
+.banner { opacity: 0; }
+
+/* ---- entrance ---- */
+
+.stage[data-anim="slide-left"]  .banner.is-in { animation: bx-slide-left  var(--in) var(--ease-in) both; }
+.stage[data-anim="slide-up"]    .banner.is-in { animation: bx-slide-up    var(--in) var(--ease-in) both; }
+.stage[data-anim="fade"]        .banner.is-in { animation: bx-fade        var(--in) var(--ease-in) both; }
+.stage[data-anim="wipe"]        .banner.is-in { animation: bx-wipe        var(--in) var(--ease-in) both; }
+.stage[data-anim="scale"]       .banner.is-in { animation: bx-scale       var(--in) var(--ease-in) both; }
+
+@keyframes bx-slide-left { from { opacity: 0; transform: translate3d(-108%, 0, 0); } to { opacity: 1; transform: none; } }
+@keyframes bx-slide-up   { from { opacity: 0; transform: translate3d(0, 118%, 0); }  to { opacity: 1; transform: none; } }
+@keyframes bx-fade       { from { opacity: 0; transform: translate3d(0, calc(10 * var(--u)), 0); } to { opacity: 1; transform: none; } }
+@keyframes bx-scale      { from { opacity: 0; transform: scale(.90); } to { opacity: 1; transform: scale(1); } }
+@keyframes bx-wipe {
+  from { opacity: 1; clip-path: inset(0 100% 0 0); }
+  to   { opacity: 1; clip-path: inset(0 0 0 0); }
+}
+
+/* Right-hand placements slide in from the right instead. */
+.stage[data-pos="bottom-right"][data-anim="slide-left"] .banner.is-in,
+.stage[data-pos="top-right"][data-anim="slide-left"]    .banner.is-in { animation-name: bx-slide-right; }
+@keyframes bx-slide-right { from { opacity: 0; transform: translate3d(108%, 0, 0); } to { opacity: 1; transform: none; } }
+
+/* Top placements drop down rather than rise up. */
+.stage[data-pos="top-left"][data-anim="slide-up"]  .banner.is-in,
+.stage[data-pos="top-right"][data-anim="slide-up"] .banner.is-in { animation-name: bx-slide-down; }
+@keyframes bx-slide-down { from { opacity: 0; transform: translate3d(0, -118%, 0); } to { opacity: 1; transform: none; } }
+
+/* Staggered content reveal. */
+.banner.is-in .title { animation: bx-text 340ms var(--ease-in) 110ms both; }
+.banner.is-in .desc  { animation: bx-text 340ms var(--ease-in) 180ms both; }
+.banner.is-in .rule__fill { animation: bx-rule 520ms var(--ease-in) 200ms both; }
+
+@keyframes bx-text { from { opacity: 0; transform: translate3d(calc(-14 * var(--u)), 0, 0); } to { opacity: 1; transform: none; } }
+@keyframes bx-rule { from { transform: scaleX(0); } to { transform: scaleX(1); } }
+
+/* ---- exit ---- */
+
+.stage[data-anim="slide-left"]  .banner.is-out { animation: bx-out-left  var(--out) var(--ease-out) both; }
+.stage[data-anim="slide-up"]    .banner.is-out { animation: bx-out-down   var(--out) var(--ease-out) both; }
+.stage[data-anim="fade"]        .banner.is-out { animation: bx-out-fade   var(--out) var(--ease-out) both; }
+.stage[data-anim="wipe"]        .banner.is-out { animation: bx-out-wipe   var(--out) var(--ease-out) both; }
+.stage[data-anim="scale"]       .banner.is-out { animation: bx-out-scale  var(--out) var(--ease-out) both; }
+
+@keyframes bx-out-left  { from { opacity: 1; transform: none; } to { opacity: 0; transform: translate3d(-108%, 0, 0); } }
+@keyframes bx-out-down  { from { opacity: 1; transform: none; } to { opacity: 0; transform: translate3d(0, 118%, 0); } }
+@keyframes bx-out-fade  { from { opacity: 1; transform: none; } to { opacity: 0; transform: translate3d(0, calc(8 * var(--u)), 0); } }
+@keyframes bx-out-scale { from { opacity: 1; transform: scale(1); } to { opacity: 0; transform: scale(.94); } }
+@keyframes bx-out-wipe  { from { opacity: 1; clip-path: inset(0 0 0 0); } to { opacity: 1; clip-path: inset(0 0 0 100%); } }
+
+.stage[data-pos="bottom-right"][data-anim="slide-left"] .banner.is-out,
+.stage[data-pos="top-right"][data-anim="slide-left"]    .banner.is-out { animation-name: bx-out-right; }
+@keyframes bx-out-right { from { opacity: 1; transform: none; } to { opacity: 0; transform: translate3d(108%, 0, 0); } }
+
+.stage[data-pos="top-left"][data-anim="slide-up"]  .banner.is-out,
+.stage[data-pos="top-right"][data-anim="slide-up"] .banner.is-out { animation-name: bx-out-up; }
+@keyframes bx-out-up { from { opacity: 1; transform: none; } to { opacity: 0; transform: translate3d(0, -118%, 0); } }
+
+/* "Cut" mode, for operators who explicitly want no transition. */
+.stage[data-anim="none"] .banner.is-in  { animation: none; opacity: 1; }
+.stage[data-anim="none"] .banner.is-out { animation: none; opacity: 0; }
+.stage[data-anim="none"] .banner.is-in .title,
+.stage[data-anim="none"] .banner.is-in .desc { animation: none; opacity: 1; transform: none; }
+.stage[data-anim="none"] .banner.is-in .rule__fill { animation: none; transform: scaleX(1); }

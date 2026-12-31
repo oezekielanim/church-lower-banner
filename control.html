@@ -1,0 +1,244 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>TAC-GH Live Banner Control</title>
+<!-- Add to OBS as: Docks > Custom Browser Docks. -->
+<link rel="stylesheet" href="css/control.css">
+</head>
+<body>
+
+<div class="bar">
+  <img class="bar__logo" id="barLogo" alt="TAC-GH">
+  <span class="bar__title">Live Banner</span>
+  <span class="bar__spacer"></span>
+  <button class="link" id="linkBtn" data-s="idle" title="obs-websocket connection - click to reconnect">
+    <span class="link__dot"></span><span id="linkTxt">Offline</span>
+  </button>
+</div>
+
+<div class="wrap">
+
+  <!-- ============================= LIVE STATUS ========================== -->
+  <div class="status" id="status">
+    <span class="status__dot"></span>
+    <span id="statusTxt">Banner hidden</span>
+    <span class="status__timer" id="statusTimer"></span>
+  </div>
+
+  <!-- ============================== THE TEXT ============================ -->
+  <div class="card">
+    <div class="field">
+      <div class="lbl"><span>Title</span><span class="count" id="titleCount"></span></div>
+      <input type="text" id="title" placeholder="SUNDAY WORSHIP SERVICE" spellcheck="false" autocomplete="off">
+    </div>
+
+    <div class="field">
+      <div class="lbl"><span>Activity / What is happening</span><span class="count" id="descCount"></span></div>
+      <input type="text" id="desc" placeholder="Praise &amp; Worship" autocomplete="off">
+    </div>
+
+    <div class="field">
+      <div class="lbl"><span>Preset</span></div>
+      <div class="preset-row">
+        <select id="presetSel"></select>
+        <button class="btn-ghost" id="presetLoad" title="Load into the fields">Load</button>
+        <button class="btn-ghost" id="presetSave" title="Save the current text as a preset">Save</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ============================= THE BUTTONS ========================== -->
+  <div class="card">
+    <div class="btns">
+      <button class="btn-show" id="showBtn">Show Banner<span class="kbd">Ctrl + Enter</span></button>
+      <button class="btn-hide" id="hideBtn">Hide<span class="kbd">Ctrl + H</span></button>
+      <button class="btn-ghost" id="clearBtn">Clear<span class="kbd">Ctrl + L</span></button>
+    </div>
+  </div>
+
+  <!-- ============================== PREVIEW ============================= -->
+  <div class="card card--flush">
+    <div class="preview" id="previewBox">
+      <div class="preview__bg"></div>
+      <iframe id="previewFrame" src="banner.html" title="Banner preview" tabindex="-1" scrolling="no"></iframe>
+      <span class="preview__tag" id="previewTag">Off air</span>
+    </div>
+    <div class="preview__tools">
+      <button id="pvVideo" title="Toggle a stand-in video background">Video BG</button>
+      <button id="pvReplay" title="Replay the entrance animation in the preview only">Replay</button>
+      <span class="hint" style="margin:0 0 0 auto">Live preview</span>
+    </div>
+  </div>
+
+  <!-- ============================== DESIGN ============================== -->
+  <details class="card" id="secDesign" open>
+    <summary>Design<span class="summary__val" id="designName"></span></summary>
+    <div class="body">
+      <!-- Filled from TacState.DESIGNS. -->
+      <div class="designs" id="designs" role="radiogroup" aria-label="Banner design"></div>
+    </div>
+  </details>
+
+  <!-- ============================== TIMING ============================== -->
+  <details class="card" id="secTiming">
+    <summary>Timing &amp; animation</summary>
+    <div class="body">
+      <div class="grid2">
+        <div>
+          <div class="lbl">Animation</div>
+          <select id="anim">
+            <option value="slide-left">Slide in from side</option>
+            <option value="slide-up">Slide up</option>
+            <option value="fade">Fade &amp; lift</option>
+            <option value="wipe">Wipe</option>
+            <option value="scale">Scale</option>
+            <option value="none">Cut (no animation)</option>
+          </select>
+        </div>
+        <div>
+          <div class="lbl">Auto-hide</div>
+          <select id="duration">
+            <option value="0">Manual (stay up)</option>
+            <option value="5">5 seconds</option>
+            <option value="8">8 seconds</option>
+            <option value="10">10 seconds</option>
+            <option value="15">15 seconds</option>
+            <option value="20">20 seconds</option>
+            <option value="30">30 seconds</option>
+            <option value="60">1 minute</option>
+            <option value="120">2 minutes</option>
+          </select>
+        </div>
+      </div>
+    </div>
+  </details>
+
+  <!-- =============================== LOOK =============================== -->
+  <details class="card" id="secLook">
+    <summary>Position &amp; size</summary>
+    <div class="body">
+      <div class="grid2">
+        <div>
+          <div class="lbl">Position</div>
+          <select id="pos">
+            <option value="bottom-left">Bottom left</option>
+            <option value="bottom-center">Bottom centre</option>
+            <option value="bottom-right">Bottom right</option>
+            <option value="top-left">Top left</option>
+            <option value="top-right">Top right</option>
+          </select>
+        </div>
+        <div>
+          <div class="lbl">Text align</div>
+          <select id="align">
+            <option value="left">Left</option>
+            <option value="center">Centre</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="field">
+        <div class="lbl">Accent colours</div>
+        <select id="accent">
+          <option value="red-blue">Red to blue</option>
+          <option value="blue-red">Blue to red</option>
+          <option value="red">Red</option>
+          <option value="blue">Blue</option>
+        </select>
+      </div>
+
+      <div class="field">
+        <div class="lbl">Overall size</div>
+        <div class="slider"><input type="range" id="scale" min="70" max="150" step="5"><output id="scaleOut"></output></div>
+      </div>
+      <div class="field">
+        <div class="lbl">Title size</div>
+        <div class="slider"><input type="range" id="titleSize" min="70" max="140" step="5"><output id="titleSizeOut"></output></div>
+      </div>
+      <div class="field">
+        <div class="lbl">Description size</div>
+        <div class="slider"><input type="range" id="descSize" min="70" max="140" step="5"><output id="descSizeOut"></output></div>
+      </div>
+
+      <label class="check"><input type="checkbox" id="showLogo"> Show TAC-GH logo</label>
+      <label class="check"><input type="checkbox" id="showRule"> Show accent rule</label>
+
+      <button class="btn-ghost" id="resetLook" style="width:100%;margin-top:8px">Reset to defaults</button>
+    </div>
+  </details>
+
+  <!-- ============================ OBS LINK ============================== -->
+  <details class="card" id="secObs">
+    <summary>OBS connection</summary>
+    <div class="body">
+      <div class="grid2">
+        <div>
+          <div class="lbl">Host</div>
+          <input type="text" id="obsHost" autocomplete="off" spellcheck="false">
+        </div>
+        <div>
+          <div class="lbl">Port</div>
+          <input type="text" id="obsPort" autocomplete="off" spellcheck="false">
+        </div>
+      </div>
+      <div class="field">
+        <div class="lbl">Server password</div>
+        <input type="text" id="obsPassword" autocomplete="off" spellcheck="false" placeholder="blank if auth is off">
+      </div>
+      <div class="btns" style="margin-top:9px">
+        <button class="btn-ghost" id="obsConnect">Connect</button>
+        <button class="btn-ghost" id="obsDisconnect">Disconnect</button>
+      </div>
+      <p class="hint">
+        In OBS: <code>Tools &rarr; WebSocket Server Settings</code> &rarr; enable the server, then
+        paste the password here. This is what lets the dock push updates into the
+        banner source with no refresh.
+      </p>
+
+      <div class="field" style="margin-top:12px">
+        <label class="check"><input type="checkbox" id="manageSource"> Also toggle the source in a scene</label>
+      </div>
+      <div class="grid2">
+        <div>
+          <div class="lbl">Scene</div>
+          <select id="sceneName"><option value="">-</option></select>
+        </div>
+        <div>
+          <div class="lbl">Source name</div>
+          <input type="text" id="sourceName" autocomplete="off" spellcheck="false">
+        </div>
+      </div>
+      <p class="hint">
+        Optional. When enabled, SHOW also enables that scene item and HIDE disables it
+        after the exit animation. Leave the source's <em>Shutdown source when not visible</em>
+        option unchecked so it stays loaded.
+      </p>
+    </div>
+  </details>
+
+  <details class="card" id="secHelp">
+    <summary>Shortcuts</summary>
+    <div class="body">
+      <p class="hint">
+        <code>Ctrl + Enter</code> show &nbsp;&middot;&nbsp;
+        <code>Ctrl + H</code> hide &nbsp;&middot;&nbsp;
+        <code>Ctrl + L</code> clear &nbsp;&middot;&nbsp;
+        <code>Ctrl + 1..9</code> load preset &nbsp;&middot;&nbsp;
+        <code>Enter</code> in a text field shows the banner.
+      </p>
+    </div>
+  </details>
+
+</div>
+
+<div id="toast"></div>
+
+<script src="js/logo.js"></script>
+<script src="js/state.js"></script>
+<script src="js/sha256.js"></script>
+<script src="js/obs-ws.js"></script>
+<script src="js/bus.js"></script>
+<script src="js/control.js"></script>
+</body>
+</html>

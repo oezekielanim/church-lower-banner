@@ -1,0 +1,416 @@
+/* ===========================================================================
+   designs.css - the alternative lower-third designs.
+
+   Loaded after banner.css. The "classic" design is banner.css on its own; every
+   other design is a block below, keyed off data-design, that restyles the same
+   markup (.mark, .plate, .title, .desc, .rule). To add one: write a block here
+   and add its id to DESIGNS in js/state.js.
+
+   House rules that keep every design recognisably TAC-GH:
+     - only the red, blue and white of the mark, never a third hue
+     - the mark is never recoloured, and always sits on white because its
+       wordmark is navy
+     - text sits on a solid or near-solid backing, so it survives any shot
+
+   Implementation notes:
+     - .title, .desc and .rule__fill are animated with transform, so designs
+       must not put a transform of their own on them.
+     - Where a text line has its own coloured box, the inset is a transparent
+       BORDER, not padding: line-clamp would let a clipped third line show
+       through padding.
+     - OBS composites the page over the video afterwards, so backdrop-filter
+       cannot blur the video. Nothing here relies on it.
+   =========================================================================== */
+
+/* ---------------------------- accent variables ----------------------------
+   c1 leads, c2 supports. -fill is dark enough to carry white text; -mark is
+   bright enough for a thin line on the navy plate.                           */
+
+.banner {
+  --c1: var(--red);        --c1-fill: #D3222E;       --c1-lit: var(--red-lit);   --c1-mark: var(--red);
+  --c2: var(--blue);       --c2-fill: var(--blue);   --c2-lit: var(--blue-lit);  --c2-mark: var(--blue-lit);
+  --plate-a: 11, 20, 48;   --plate-b: 28, 48, 108;
+}
+.banner[data-accent="blue-red"] {
+  --c1: var(--blue);       --c1-fill: var(--blue);   --c1-lit: var(--blue-lit);  --c1-mark: var(--blue-lit);
+  --c2: var(--red);        --c2-fill: #D3222E;       --c2-lit: var(--red-lit);   --c2-mark: var(--red);
+}
+.banner[data-accent="red"] {
+  --c2: var(--red-deep);   --c2-fill: #8E1420;       --c2-lit: var(--red-lit);   --c2-mark: var(--red-lit);
+  --plate-a: 38, 10, 18;   --plate-b: 112, 22, 36;
+}
+.banner[data-accent="blue"] {
+  --c1: var(--blue);       --c1-fill: var(--blue);   --c1-lit: var(--blue-lit);  --c1-mark: var(--blue-lit);
+  --c2: var(--blue-lit);   --c2-fill: #182C62;       --c2-lit: var(--blue-lit);  --c2-mark: var(--blue-lit);
+}
+
+/* ------------------- strip the classic wedge from the rest ---------------- */
+
+.banner:not([data-design="classic"])::before { display: none; }
+.banner:not([data-design="classic"]) .mark {
+  clip-path: none;
+  background: #FFFFFF;
+  box-shadow: none;
+}
+.banner:not([data-design="classic"]) .mark::after { display: none; }
+.banner:not([data-design="classic"]) .mark__img { transform: none; }
+.banner:not([data-design="classic"]) .plate {
+  clip-path: none;
+  margin-left: 0;
+  backdrop-filter: none;
+}
+.banner:not([data-design="classic"]) .plate::before,
+.banner:not([data-design="classic"]) .plate::after { display: none; }
+.banner:not([data-design="classic"]) .title:empty { display: none; }
+.banner:not([data-design="classic"]) .rule__fill {
+  background: linear-gradient(90deg, var(--c1) 0%, var(--c1-lit) 40%, var(--c2-lit) 100%);
+  box-shadow: none;
+}
+
+/* The stock wipe ends clipped to the box, which would shear off the shadows and
+   soft edges these designs rely on. This one clears them.                    */
+.stage[data-anim="wipe"] .banner:not([data-design="classic"]).is-in  { animation-name: dx-wipe; }
+.stage[data-anim="wipe"] .banner:not([data-design="classic"]).is-out { animation-name: dx-out-wipe; }
+@keyframes dx-wipe {
+  from { opacity: 1; clip-path: inset(calc(-80 * var(--u)) calc(100% + 80 * var(--u)) calc(-80 * var(--u)) calc(-80 * var(--u))); }
+  to   { opacity: 1; clip-path: inset(calc(-80 * var(--u))); }
+}
+@keyframes dx-out-wipe {
+  from { opacity: 1; clip-path: inset(calc(-80 * var(--u))); }
+  to   { opacity: 1; clip-path: inset(calc(-80 * var(--u)) calc(-80 * var(--u)) calc(-80 * var(--u)) calc(100% + 80 * var(--u))); }
+}
+
+/* ================================ strap ====================================
+   Edge-to-edge broadcast band. Title and activity sit side by side.          */
+
+.stage[data-design="strap"] { padding-left: 0; padding-right: 0; }
+
+.banner[data-design="strap"] {
+  width: 100%;
+  min-width: 0;
+  max-width: none;
+}
+.banner[data-design="strap"] .mark {
+  width: calc(196 * var(--u));
+  padding: calc(10 * var(--u)) calc(20 * var(--u)) calc(10 * var(--u)) calc(72 * var(--u));
+}
+.banner[data-design="strap"] .mark__img { max-height: calc(88 * var(--u)); }
+.banner[data-design="strap"] .plate {
+  display: flex;
+  align-items: center;
+  min-height: calc(108 * var(--u));
+  padding: calc(14 * var(--u)) calc(72 * var(--u)) calc(18 * var(--u)) calc(34 * var(--u));
+  background: linear-gradient(90deg, rgba(var(--plate-a), .97) 0%, rgba(var(--plate-b), .96) 100%);
+}
+.banner[data-design="strap"][data-logo="off"] .plate { padding-left: calc(72 * var(--u)); }
+.banner[data-design="strap"] .title {
+  flex: 0 1 auto;
+  max-width: 58%;
+  font-size: calc(44 * var(--u) * var(--title-f));
+}
+.banner[data-design="strap"] .desc {
+  flex: 0 1 auto;
+  min-width: 0;
+  margin: 0 0 0 calc(30 * var(--u));
+  padding-left: calc(30 * var(--u));
+  border-left: calc(4 * var(--u)) solid var(--c1-mark);
+  font-size: calc(25 * var(--u) * var(--desc-f));
+}
+.banner[data-design="strap"] .title:empty + .desc { margin-left: 0; }
+.banner[data-design="strap"][data-align="center"] .plate { justify-content: center; }
+.banner[data-design="strap"][data-align="center"] .desc { text-align: left; }
+.banner[data-design="strap"] .rule {
+  position: absolute;
+  left: 0; right: 0; bottom: 0;
+  height: calc(6 * var(--u));
+  margin: 0;
+  border-radius: 0;
+}
+/* Right-hand placements carry the mark on the right. */
+.stage[data-design="strap"][data-pos$="right"] .banner { flex-direction: row-reverse; }
+.stage[data-design="strap"][data-pos$="right"] .mark {
+  padding-left: calc(20 * var(--u));
+  padding-right: calc(72 * var(--u));
+}
+.stage[data-design="strap"][data-pos$="right"] .plate {
+  justify-content: flex-end;
+  padding-left: calc(72 * var(--u));
+}
+.stage[data-design="strap"][data-pos$="right"] .banner[data-logo="on"] .plate { padding-right: calc(34 * var(--u)); }
+
+/* ================================ blocks ===================================
+   Two hugging label boxes: white title, coloured activity.                   */
+
+.banner[data-design="blocks"] {
+  min-width: 0;
+  max-width: calc(760 * var(--u));
+  align-items: flex-end;
+}
+.banner[data-design="blocks"] .mark {
+  width: calc(100 * var(--u));
+  align-self: stretch;
+  margin-right: calc(8 * var(--u));
+  border-bottom: calc(6 * var(--u)) solid var(--c2);
+}
+.banner[data-design="blocks"] .plate {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: flex-end;
+  padding: 0;
+  background: none;
+}
+.banner[data-design="blocks"][data-align="center"] .plate { align-items: center; }
+.banner[data-design="blocks"] .title {
+  border: solid transparent;
+  border-width: calc(10 * var(--u)) calc(22 * var(--u)) calc(9 * var(--u));
+  background-color: #FFFFFF;
+  color: #182C62;
+  font-size: calc(42 * var(--u) * var(--title-f));
+  text-shadow: none;
+}
+.banner[data-design="blocks"] .desc {
+  margin-top: 0;
+  border: solid transparent;
+  border-width: calc(8 * var(--u)) calc(22 * var(--u)) calc(9 * var(--u));
+  background-color: var(--c1-fill);
+  color: #FFFFFF;
+  font-weight: 600;
+  font-size: calc(22 * var(--u) * var(--desc-f));
+  text-shadow: none;
+}
+.banner[data-design="blocks"] .rule {
+  align-self: stretch;
+  height: calc(4 * var(--u));
+  margin: calc(6 * var(--u)) 0 0;
+  border-radius: 0;
+  background: none;
+}
+
+/* ================================ ribbon ===================================
+   Slanted parallelograms, the activity stepped in under the title.           */
+
+.banner[data-design="ribbon"] {
+  --slant: calc(20 * var(--u));
+  min-width: 0;
+  max-width: calc(780 * var(--u));
+  align-items: center;
+}
+.banner[data-design="ribbon"] .mark {
+  z-index: 2;
+  width: calc(132 * var(--u));
+  align-self: stretch;
+  padding: calc(9 * var(--u)) calc(26 * var(--u));
+  clip-path: polygon(var(--slant) 0, 100% 0, calc(100% - var(--slant)) 100%, 0 100%);
+}
+.banner[data-design="ribbon"] .plate {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  padding: 0;
+  background: none;
+}
+.banner[data-design="ribbon"][data-logo="on"] .plate { margin-left: calc(-12 * var(--u)); }
+.banner[data-design="ribbon"][data-align="center"] .plate { align-items: center; }
+.banner[data-design="ribbon"] .title {
+  border: solid transparent;
+  border-width: calc(11 * var(--u)) calc(40 * var(--u)) calc(10 * var(--u)) calc(36 * var(--u));
+  background-color: var(--c1-fill);
+  clip-path: polygon(var(--slant) 0, 100% 0, calc(100% - var(--slant)) 100%, 0 100%);
+  font-size: calc(42 * var(--u) * var(--title-f));
+  text-shadow: none;
+}
+.banner[data-design="ribbon"] .desc {
+  --slant: calc(14 * var(--u));
+  margin: calc(5 * var(--u)) 0 0 calc(8 * var(--u));
+  border: solid transparent;
+  border-width: calc(8 * var(--u)) calc(34 * var(--u)) calc(9 * var(--u)) calc(30 * var(--u));
+  background-color: var(--c2-fill);
+  clip-path: polygon(var(--slant) 0, 100% 0, calc(100% - var(--slant)) 100%, 0 100%);
+  color: #FFFFFF;
+  font-weight: 600;
+  text-shadow: none;
+}
+.banner[data-design="ribbon"] .rule {
+  align-self: stretch;
+  height: calc(4 * var(--u));
+  margin: calc(6 * var(--u)) calc(40 * var(--u)) 0 calc(8 * var(--u));
+  border-radius: 0;
+  background: none;
+}
+
+/* =============================== capsule ===================================
+   Round badge into a rounded bar; the globe from the mark is echoed faintly
+   at the far end.                                                            */
+
+.banner[data-design="capsule"] { align-items: center; max-width: calc(720 * var(--u)); }
+.banner[data-design="capsule"] .mark {
+  z-index: 1;
+  width: calc(136 * var(--u));
+  height: calc(136 * var(--u));
+  padding: 0;
+  border-radius: 50%;
+  background:
+    linear-gradient(#FFFFFF, #FFFFFF) padding-box,
+    linear-gradient(135deg, var(--c1) 0%, var(--c1) 46%, var(--c2) 54%, var(--c2) 100%) border-box;
+  border: calc(6 * var(--u)) solid transparent;
+}
+.banner[data-design="capsule"] .mark__img {
+  width: auto;
+  height: calc(86 * var(--u));
+  max-height: none;
+}
+.banner[data-design="capsule"] .plate {
+  padding: calc(16 * var(--u)) calc(88 * var(--u)) calc(17 * var(--u)) calc(56 * var(--u));
+  border-radius: calc(56 * var(--u));
+  background: linear-gradient(100deg, rgba(var(--plate-a), .97) 0%, rgba(var(--plate-b), .96) 100%);
+}
+.banner[data-design="capsule"][data-logo="on"] .plate {
+  margin-left: calc(-68 * var(--u));
+  padding-left: calc(90 * var(--u));
+}
+.banner[data-design="capsule"] .plate::after {
+  display: block;
+  inset: auto calc(-84 * var(--u)) auto auto;
+  top: 50%;
+  width: calc(190 * var(--u));
+  height: calc(190 * var(--u));
+  margin-top: calc(-95 * var(--u));
+  opacity: .18;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100' fill='none' stroke='white' stroke-width='1.6'%3E%3Ccircle cx='50' cy='50' r='48'/%3E%3Cellipse cx='50' cy='50' rx='18' ry='48'/%3E%3Cellipse cx='50' cy='50' rx='36' ry='48'/%3E%3Cpath d='M50 2v96M2 50h96M8 27h84M8 73h84'/%3E%3C/svg%3E") center / contain no-repeat;
+}
+
+/* ================================= line ====================================
+   Text on the picture with one brand line. A soft shade keeps it readable
+   over a bright shot without reading as a box.                               */
+
+.banner[data-design="line"] { align-items: center; filter: none; max-width: calc(760 * var(--u)); }
+.banner[data-design="line"]::before {
+  display: block;
+  inset: calc(-20 * var(--u)) calc(-34 * var(--u));
+  border-radius: calc(24 * var(--u));
+  background: rgba(7, 11, 24, .74);
+  filter: blur(calc(20 * var(--u)));
+}
+.banner[data-design="line"] .mark {
+  width: calc(92 * var(--u));
+  padding: calc(9 * var(--u));
+  border-radius: calc(8 * var(--u));
+}
+.banner[data-design="line"] .plate {
+  margin-left: calc(20 * var(--u));
+  padding: calc(8 * var(--u)) calc(12 * var(--u)) calc(8 * var(--u)) calc(26 * var(--u));
+  background: none;
+}
+.banner[data-design="line"][data-logo="off"] .plate { margin-left: 0; }
+.banner[data-design="line"] .plate::before {
+  display: block;
+  right: auto; bottom: 0;
+  width: calc(6 * var(--u));
+  height: auto;
+  background: linear-gradient(180deg, var(--c1-mark) 0%, var(--c1-mark) 50%, var(--c2-mark) 50%, var(--c2-mark) 100%);
+}
+.banner[data-design="line"] .title { font-size: calc(44 * var(--u) * var(--title-f)); }
+.banner[data-design="line"] .desc  { font-size: calc(23 * var(--u) * var(--desc-f)); }
+.banner[data-design="line"] .rule  { height: calc(2 * var(--u)); }
+
+/* ================================ frame ====================================
+   A dark panel held by two corner brackets, one in each brand colour.        */
+
+.banner[data-design="frame"] { padding: calc(12 * var(--u)); max-width: calc(700 * var(--u)); }
+.banner[data-design="frame"]::before,
+.banner[data-design="frame"]::after {
+  content: "";
+  display: block;
+  position: absolute;
+  z-index: 0;
+  inset: auto;
+  width: calc(92 * var(--u));
+  height: calc(58 * var(--u));
+  background: none;
+  filter: none;
+  border: solid var(--c1-mark);
+  border-width: 0;
+}
+.banner[data-design="frame"]::before {
+  left: 0; top: 0;
+  border-width: calc(5 * var(--u)) 0 0 calc(5 * var(--u));
+}
+.banner[data-design="frame"]::after {
+  right: 0; bottom: 0;
+  border-color: var(--c2-mark);
+  border-width: 0 calc(5 * var(--u)) calc(5 * var(--u)) 0;
+}
+.banner[data-design="frame"] .mark { z-index: 1; width: calc(104 * var(--u)); }
+.banner[data-design="frame"] .plate {
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  padding: calc(18 * var(--u)) calc(30 * var(--u)) calc(18 * var(--u)) calc(26 * var(--u));
+  background: rgba(var(--plate-a), .93);
+}
+.banner[data-design="frame"] .title { letter-spacing: calc(1.6 * var(--u)); }
+
+/* ================================ glass ====================================
+   Translucent panel, bright edge. Tinted heavily enough for white text to
+   hold over a white wall, since the video behind cannot be blurred.          */
+
+.banner[data-design="glass"] {
+  align-items: center;
+  max-width: calc(700 * var(--u));
+  border-radius: calc(20 * var(--u));
+  background: linear-gradient(120deg, rgba(var(--plate-b), .80) 0%, rgba(var(--plate-a), .76) 100%);
+  box-shadow:
+    inset 0 0 0 calc(1.5 * var(--u)) rgba(255, 255, 255, .34),
+    inset 0 calc(22 * var(--u)) calc(30 * var(--u)) calc(-22 * var(--u)) rgba(255, 255, 255, .42);
+}
+.banner[data-design="glass"] .mark {
+  width: calc(98 * var(--u));
+  margin: calc(12 * var(--u)) 0 calc(12 * var(--u)) calc(12 * var(--u));
+  padding: calc(9 * var(--u));
+  border-radius: calc(12 * var(--u));
+}
+.banner[data-design="glass"] .plate {
+  padding: calc(18 * var(--u)) calc(32 * var(--u)) calc(18 * var(--u)) calc(24 * var(--u));
+  background: none;
+}
+
+/* =============================== heritage ==================================
+   White card, navy serif title - the voice of the TAC-GH wordmark itself.    */
+
+.banner[data-design="heritage"] { max-width: calc(720 * var(--u)); background: #FFFFFF; }
+.banner[data-design="heritage"] .mark { width: calc(120 * var(--u)); padding-left: calc(20 * var(--u)); }
+.banner[data-design="heritage"]::after {
+  content: "";
+  position: absolute;
+  left: 0; top: 0; bottom: 0;
+  width: calc(8 * var(--u));
+  background: linear-gradient(180deg, var(--c1) 0%, var(--c1) 50%, var(--c2) 50%, var(--c2) 100%);
+}
+.banner[data-design="heritage"] .plate {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  padding: calc(18 * var(--u)) calc(34 * var(--u)) calc(18 * var(--u)) calc(18 * var(--u));
+  background: none;
+}
+.banner[data-design="heritage"][data-logo="off"] .plate { padding-left: calc(34 * var(--u)); }
+.banner[data-design="heritage"] .title {
+  font-family: "Cambria", "Georgia", "Times New Roman", serif;
+  font-stretch: 100%;
+  letter-spacing: calc(1 * var(--u));
+  color: #1D3777;
+  text-shadow: none;
+}
+.banner[data-design="heritage"] .desc {
+  order: 3;                                    /* the rule divides the two */
+  color: #2A3247;
+  text-shadow: none;
+}
+.banner[data-design="heritage"] .rule {
+  order: 2;
+  flex: 0 0 auto;
+  margin: calc(8 * var(--u)) 0 calc(2 * var(--u));
+  background: rgba(39, 71, 148, .16);
+}
